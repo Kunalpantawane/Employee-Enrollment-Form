@@ -1,0 +1,368 @@
+```html id="g5m2q1"
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+
+        <title>Employee Form</title>
+
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="stylesheet"
+              href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+        <script src="https://login2explore.com/jpdb/resources/js/0.0.3/jpdb-commons.js"></script>
+
+    </head>
+
+    <body>
+
+        <div class="container">
+
+            <h2>Employee Form</h2>
+
+            <form id="empForm" method="post">
+
+                <div class="form-group">
+
+                    <label for="empId">Employee ID:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empId"
+                           placeholder="Enter Employee ID"
+                           name="empId">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="empName">Employee Name:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empName"
+                           placeholder="Enter Employee Name"
+                           name="empName">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="empSalary">Salary:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empSalary"
+                           placeholder="Enter Salary"
+                           name="empSalary">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="empHra">HRA:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empHra"
+                           placeholder="Enter HRA"
+                           name="empHra">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="empDa">DA:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empDa"
+                           placeholder="Enter DA"
+                           name="empDa">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="empDeduction">Deduction:</label>
+
+                    <input type="text"
+                           class="form-control"
+                           id="empDeduction"
+                           placeholder="Enter Deduction"
+                           name="empDeduction">
+
+                </div>
+
+                <input type="button"
+                       class="btn btn-primary"
+                       id="empSave"
+                       value="Save"
+                       onclick="saveEmployee();">
+
+                <input type="button"
+                       class="btn btn-warning"
+                       id="empChange"
+                       value="Change"
+                       onclick="changeEmployee();">
+
+                <input type="button"
+                       class="btn btn-danger"
+                       id="empReset"
+                       value="Reset"
+                       onclick="resetForm();">
+
+            </form>
+
+        </div>
+
+        <script>
+
+            var connToken = "764066031|7385821567762043180|764064737";
+
+            var dbName = "EMP-DB";
+
+            var relName = "EmpData";
+
+            var baseUrl = "https://api.jsonpowerdb.com:5567";
+
+            var rec_no = "";
+
+            $("#empId").focus();
+
+            disableFields();
+
+            function disableFields() {
+
+                $("#empName").prop("disabled", true);
+                $("#empSalary").prop("disabled", true);
+                $("#empHra").prop("disabled", true);
+                $("#empDa").prop("disabled", true);
+                $("#empDeduction").prop("disabled", true);
+
+                $("#empSave").prop("disabled", true);
+                $("#empChange").prop("disabled", true);
+                $("#empReset").prop("disabled", true);
+            }
+
+            function enableFields() {
+
+                $("#empName").prop("disabled", false);
+                $("#empSalary").prop("disabled", false);
+                $("#empHra").prop("disabled", false);
+                $("#empDa").prop("disabled", false);
+                $("#empDeduction").prop("disabled", false);
+            }
+
+            function resetForm() {
+
+                $("#empId").val("");
+                $("#empName").val("");
+                $("#empSalary").val("");
+                $("#empHra").val("");
+                $("#empDa").val("");
+                $("#empDeduction").val("");
+
+                $("#empId").prop("disabled", false);
+
+                disableFields();
+
+                $("#empId").focus();
+            }
+
+            function validateAndGetFormData() {
+
+                var empIdVar = $("#empId").val();
+
+                if (empIdVar === "") {
+                    alert("Employee ID Required");
+                    $("#empId").focus();
+                    return "";
+                }
+
+                var empNameVar = $("#empName").val();
+
+                if (empNameVar === "") {
+                    alert("Employee Name Required");
+                    $("#empName").focus();
+                    return "";
+                }
+
+                var empSalaryVar = $("#empSalary").val();
+
+                if (empSalaryVar === "") {
+                    alert("Salary Required");
+                    $("#empSalary").focus();
+                    return "";
+                }
+
+                var empHraVar = $("#empHra").val();
+
+                if (empHraVar === "") {
+                    alert("HRA Required");
+                    $("#empHra").focus();
+                    return "";
+                }
+
+                var empDaVar = $("#empDa").val();
+
+                if (empDaVar === "") {
+                    alert("DA Required");
+                    $("#empDa").focus();
+                    return "";
+                }
+
+                var empDeductionVar = $("#empDeduction").val();
+
+                if (empDeductionVar === "") {
+                    alert("Deduction Required");
+                    $("#empDeduction").focus();
+                    return "";
+                }
+
+                var jsonStrObj = {
+
+                    id: empIdVar,
+                    name: empNameVar,
+                    salary: empSalaryVar,
+                    hra: empHraVar,
+                    da: empDaVar,
+                    deduction: empDeductionVar
+
+                };
+
+                return JSON.stringify(jsonStrObj);
+            }
+
+            function getEmployee() {
+
+                var empIdJsonObj = {
+
+                    id: $("#empId").val()
+
+                };
+
+                var getReqStr = createGET_BY_KEYRequest(
+                        connToken,
+                        dbName,
+                        relName,
+                        JSON.stringify(empIdJsonObj)
+                        );
+
+                jQuery.ajaxSetup({async: false});
+
+                var resultObj = executeCommandAtGivenBaseUrl(
+                        getReqStr,
+                        baseUrl,
+                        "/api/irl"
+                        );
+
+                jQuery.ajaxSetup({async: true});
+
+                if (resultObj.status === 400) {
+
+                    enableFields();
+
+                    $("#empSave").prop("disabled", false);
+                    $("#empReset").prop("disabled", false);
+
+                    $("#empName").focus();
+                } else {
+
+                    var data = JSON.parse(resultObj.data).record;
+
+                    rec_no = JSON.parse(resultObj.data).rec_no;
+
+                    $("#empName").val(data.name);
+                    $("#empSalary").val(data.salary);
+                    $("#empHra").val(data.hra);
+                    $("#empDa").val(data.da);
+                    $("#empDeduction").val(data.deduction);
+
+                    $("#empId").prop("disabled", true);
+
+                    enableFields();
+
+                    $("#empChange").prop("disabled", false);
+                    $("#empReset").prop("disabled", false);
+
+                    $("#empName").focus();
+                }
+            }
+
+            function saveEmployee() {
+
+                var jsonStr = validateAndGetFormData();
+
+                if (jsonStr === "") {
+                    return;
+                }
+
+                var putReqStr = createPUTRequest(
+                        connToken,
+                        jsonStr,
+                        dbName,
+                        relName
+                        );
+
+                jQuery.ajaxSetup({async: false});
+
+                var resultObj = executeCommandAtGivenBaseUrl(
+                        putReqStr,
+                        baseUrl,
+                        "/api/iml"
+                        );
+
+                jQuery.ajaxSetup({async: true});
+
+                alert("Employee Saved Successfully");
+
+                resetForm();
+            }
+
+            function changeEmployee() {
+
+                var jsonStr = validateAndGetFormData();
+
+                if (jsonStr === "") {
+                    return;
+                }
+
+                var updateReqStr = createUPDATERecordRequest(
+                        connToken,
+                        jsonStr,
+                        dbName,
+                        relName,
+                        rec_no
+                        );
+
+                jQuery.ajaxSetup({async: false});
+
+                var resultObj = executeCommandAtGivenBaseUrl(
+                        updateReqStr,
+                        baseUrl,
+                        "/api/iml"
+                        );
+
+                jQuery.ajaxSetup({async: true});
+
+                alert("Employee Updated Successfully");
+
+                resetForm();
+            }
+
+            $("#empId").change(function () {
+
+                getEmployee();
+
+            });
+
+        </script>
+
+    </body>
+
+</html>
+```
